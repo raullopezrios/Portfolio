@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAUL LOPEZ | Portfolio</title>
+    <!-- Google Fonts: Space Grotesk para un look cuadrado y técnico, e Inter para legibilidad -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=Inter:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light: #f4f4f2;
+            --bg-dark: #0d0d0d;
+            --bg-stone: #e2e2df;
+            --text-dark: #1a1a1a;
+            --text-light: #f4f4f2;
+            --text-muted: #777777;
+            --accent-pistachio: #acc697; 
+            --accent-forest: #2d3a2e; 
+            --transition-main: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; 
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Textura de Papel Técnico --- */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("https://www.transparenttextures.com/patterns/asfalt-dark.png");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* --- Puntero: Sombra Circular Tupida y Transparente --- */
+        #cursor-shadow {
+            position: fixed;
+            width: 25px;
+            height: 25px;
+            background-color: rgba(45, 58, 46, 0.4); 
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            backdrop-filter: blur(1px); 
+            transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* --- Tipografía Sobria --- */
+        h1, h2, h3, .logo, .nav-links a, .section-tag { 
+            font-family: 'Space Grotesk', sans-serif; 
+            font-weight: 400; 
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .mono {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 400;
+            color: var(--accent-forest);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: var(--transition-main);
+        }
+
+        nav.scrolled {
+            padding: 1rem 5%;
+            background: rgba(244, 244, 242, 0.98);
+            border-bottom: 1px solid rgba(45, 58, 46, 0.1);
+        }
+
+        .logo { font-weight: 600; font-size: 0.75rem; border-left: 2px solid var(--accent-forest); padding-left: 10px; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.55rem; transition: 0.3s; }
+        .nav-links a:hover { color: var(--accent-forest); }
+
+        /* --- Hero --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 10%;
+            position: relative;
+        }
+
+        .hero h1 { 
+            font-size: clamp(1.8rem, 5vw, 3.2rem); 
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+            max-width: 700px;
+        }
+
+        .hero .accent-block {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-forest);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero .subtitle {
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            color: var(--accent-pistachio);
+            font-weight: 600;
+        }
+
+        /* --- Magazine Section --- */
+        .magazine-section {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 8rem 0;
+            position: relative;
+            overflow: hidden;
+            border-top: 1px solid var(--accent-forest);
+        }
+
+        .section-tag {
+            color: var(--accent-pistachio);
+            margin-left: 10%;
+            margin-bottom: 4rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.55rem;
+        }
+
+        .section-tag::before {
+            content: "";
+            width: 30px;
+            height: 1px;
+            background: var(--accent-pistachio);
+        }
+
+        .magazine-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+
+        .magazine-container::-webkit-scrollbar { display: none; }
+
+        .magazine-page {
+            min-width: 100vw;
+            height: 60vh;
+            scroll-snap-align: center;
+            display: grid;
+            grid-template-columns: 10% 45% 35% 10%;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        .page-image {
+            grid-column: 2;
+            height: 55vh;
+            overflow: hidden;
+            background: #1a1a1a;
+            position: relative;
+            clip-path: inset(0 100% 0 0);
+            transition: clip-path 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            border: 1px solid rgba(172, 198, 151, 0.2);
+        }
+
+        .magazine-page.in-view .page-image { clip-path: inset(0 0 0 0); }
+
+        .page-image img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: grayscale(100%);
+            transition: transform 2s ease;
+            transform: scale(1.1);
+        }
+
+        .magazine-page.in-view img { transform: scale(1); filter: grayscale(0.4); }
+
+        .page-content {
+            grid-column: 3;
+            padding-left: 4rem;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.8s ease 0.4s;
+        }
+
+        .magazine-page.in-view .page-content { opacity: 1; transform: translateY(0); }
+
+        .page-content h3 { font-size: 2.2rem; margin-bottom: 1rem; line-height: 1; color: var(--accent-pistachio); }
+        .page-content p { 
+            color: #aaa; 
+            font-size: 0.8rem; 
+            max-width: 280px; 
+            margin-bottom: 1.5rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        
+        .magazine-nav {
+            position: absolute;
+            bottom: 4rem;
+            left: 10%;
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        .progress-bar { width: 120px; height: 1px; background: rgba(255,255,255,0.1); position: relative; }
+        #progress-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--accent-pistachio); transition: width 0.6s ease; }
+
+        .slide-btn {
+            background: none; border: none; color: var(--text-light);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase;
+            padding: 8px; transition: 0.3s;
+        }
+        .slide-btn:hover { color: var(--accent-pistachio); }
+
+        /* --- Perfil Técnico Mejorado --- */
+        .section-about { 
+            padding: 8rem 10%; 
+            background: var(--bg-light); 
+            border-bottom: 1px solid rgba(45, 58, 46, 0.1); 
+        }
+        .about-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 6rem; 
+            align-items: start; 
+        }
+
+        .about-text h2 { 
+            font-size: 2.2rem; 
+            margin-bottom: 1.5rem; 
+            color: var(--accent-forest); 
+            letter-spacing: 0.1em;
+            line-height: 1.1;
+        }
+        .about-text p { 
+            font-size: 0.85rem; 
+            color: var(--text-dark); 
+            margin-bottom: 1.5rem; 
+            text-transform: none;
+            max-width: 420px;
+        }
+
+        .tech-focus {
+            margin: 2.5rem 0;
+            padding-left: 1.5rem;
+            border-left: 1px solid var(--accent-pistachio);
+        }
+
+        .tech-focus h4 { margin-bottom: 0.5rem; color: var(--accent-forest); }
+        .tech-focus p { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0; }
+
+        .skills-list {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .skills-list .mono {
+            border-bottom: 1px solid var(--accent-pistachio);
+            padding-bottom: 4px;
+            font-size: 0.6rem;
+            color: var(--text-dark);
+        }
+
+        /* --- Footer --- */
+        footer { padding: 6rem 10% 3rem; background-color: var(--bg-stone); color: var(--accent-forest); }
+        .contact-cta { font-family: 'Space Grotesk', serif; font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: 4rem; line-height: 1; }
+        .contact-cta a { text-decoration: none; color: inherit; border-bottom: 1.5px solid var(--accent-forest); transition: 0.4s; }
+        .contact-cta a:hover { color: var(--accent-pistachio); border-color: var(--accent-pistachio); }
+
+        @media (max-width: 900px) {
+            .magazine-page { grid-template-columns: 1fr; height: auto; padding: 4rem 10%; }
+            .page-image { grid-column: 1; height: 300px; width: 100%; }
+            .page-content { grid-column: 1; padding-left: 0; margin-top: 2rem; }
+            .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+            nav .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-shadow"></div>
+
+    <nav id="navbar">
+        <div class="logo">LÓPEZ RÍOS</div>
+        <ul class="nav-links">
+            <li><a href="#proyectos">Proyectos</a></li>
+            <li><a href="#sobre-mi">Perfil</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="accent-block"></div>
+        <span class="subtitle">ESTUDIO DE ARQUITECTURA</span>
+        <h1>DISEÑO ESTRUCTURAL <br>Y ESPACIO FUNCIONAL.</h1>
+        <div class="mono">// 06to CICLO - LIMA, PERÚ</div>
+    </header>
+
+    <section id="proyectos" class="magazine-section">
+        <span class="section-tag">PORTFOLIO / 2026</span>
+        
+        <div class="magazine-container" id="magazineSlider">
+            <!-- Proyecto 01 -->
+            <div class="magazine-page in-view">
+                <div class="page-image">
+                    <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="Residencia Oxapampa">
+                </div>
+                <div class="page-content">
+                    <div class="mono">PROYECTO 01</div>
+                    <h3>CASA <br>OXAPAMPA</h3>
+                    <p>Integración tectónica de madera local sobre relieve accidentado. Un diálogo entre la estructura y el paisaje selvático.</p>
+                    <div class="mono">ESTADO: FINALIZADO / 2024</div>
+                </div>
+            </div>
+
+            <!-- Proyecto 02 -->
+            <div class="magazine-page">
+                <div class="page-image">
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" alt="Ciudadela Siani">
+                </div>
+                <div class="page-content">
+                    <div class="mono">PROYECTO 02</div>
+                    <h3>CIUDADELA <br>SIANI</h3>
+                    <p>Propuesta de revitalización urbana basada en preexistencias históricas y flujos peatonales contemporáneos.</p>
+                    <div class="mono">ESTADO: EN CURSO / 2025</div>
+                </div>
+            </div>
+
+            <!-- Proyecto 03 -->
+            <div class="magazine-page">
+                <div class="page-image">
+                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80" alt="Pabellón Mate">
+                </div>
+                <div class="page-content">
+                    <div class="mono">PROYECTO 03</div>
+                    <h3>PABELLÓN <br>MATE</h3>
+                    <p>Ejercicio experimental de luz y sombra. El concreto visto como elemento definidor del vacío arquitectónico.</p>
+                    <div class="mono">ESTADO: CONCEPTUAL / 2023</div>
+                </div>
+            </div>
+
+            <!-- Proyecto 04 -->
+            <div class="magazine-page">
+                <div class="page-image">
+                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80" alt="Pabellón Mate">
+                </div>
+                <div class="page-content">
+                    <div class="mono">PROYECTO 04</div>
+                    <h3>PABELLÓN <br>MATE</h3>
+                    <p>Ejercicio experimental de luz y sombra. El concreto visto como elemento definidor del vacío arquitectónico.</p>
+                    <div class="mono">ESTADO: CONCEPTUAL / 2023</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="magazine-nav">
+            <button class="slide-btn" onclick="slide('prev')">ANTERIOR</button>
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+            <button class="slide-btn" onclick="slide('next')">SIGUIENTE</button>
+        </div>
+    </section>
+
+    <!-- FICHA TÉCNICA ACTUALIZADA -->
+    <section id="sobre-mi" class="section-about">
+        <div class="about-grid">
+            <div class="about-text">
+                <span class="section-tag" style="margin-left: 0; color: var(--accent-forest); margin-bottom: 0.8rem;">PERFIL PROFESIONAL</span>
+                <h2>RAÚL ANDRE <br>LÓPEZ RÍOS.</h2>
+                <p>Estudiante de arquitectura de 06to ciclo con enfoque en la honestidad material y la precisión estructural. Mi práctica integra el análisis de preexistencias históricas con soluciones contemporáneas, desde la revitalización urbana en contextos complejos hasta la arquitectura tectónica para climas tropicales.</p>
+                
+                <div class="tech-focus">
+                    <h4 class="mono">ENFOQUE Y SISTEMAS</h4>
+                    <p>Especialización en sistemas de albañilería, estructuras de madera local y diseño de mobiliario técnico. Interés profundo en la optimización de procesos mediante metodología BIM.</p>
+                </div>
+
+                <div class="skills-list">
+                    <span class="mono">REVIT / BIM</span>
+                    <span class="mono">AUTOCAD</span>
+                    <span class="mono">D5 RENDER</span>
+                    <span class="mono">ADOBE INDESIGN</span>
+                    <span class="mono">ADOBE PHOTOSHOP</span>
+                    <span class="mono">ADOBE ILLUSTRATOS</span>
+                    <span class="mono">ADOBE PREMIERE</span>
+                    <span class="mono">ADOBE AFTER EFFECTS</span>
+                    <span class="mono">OFFICE</span>
+                </div>
+            </div>
+            
+            <div style="justify-self: end; position: relative;">
+                <div style="background: var(--accent-forest); aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--accent-forest); width: clamp(240px, 30vw, 320px); position: relative;">
+                    <!-- Overlay sutil -->
+                    <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(to bottom, transparent, rgba(13,13,13,0.1)); z-index: 1;"></div>
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80" alt="Retrato Raúl Andre" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.1);">
+                </div>
+                <div class="mono" style="margin-top: 1rem; text-align: right; opacity: 0.5;">ARCH. PORTFOLIO V.2.0</div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contacto">
+        <div class="contact-cta">
+            INICIAR <br>
+            <a href="mailto:hola@lopezrios.com">PROYECTO</a>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;">
+            <p>© 2026 LÓPEZ RÍOS ARCHITECTURE</p>
+            <p>LIMA / PERÚ</p>
+        </div>
+    </footer>
+
+    <script>
+        // Lógica de Puntero
+        const cursorShadow = document.getElementById('cursor-shadow');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursorShadow.style.left = e.clientX + 'px';
+            cursorShadow.style.top = e.clientY + 'px';
+        });
+
+        // Interacciones del puntero
+        document.querySelectorAll('a, button, .magazine-page, .skills-list span').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorShadow.style.width = '45px';
+                cursorShadow.style.height = '45px';
+                cursorShadow.style.backgroundColor = 'rgba(172, 198, 151, 0.5)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorShadow.style.width = '25px';
+                cursorShadow.style.height = '25px';
+                cursorShadow.style.backgroundColor = 'rgba(45, 58, 46, 0.4)';
+            });
+        });
+
+        // Slider Editorial
+        const slider = document.getElementById('magazineSlider');
+        const progressFill = document.getElementById('progress-fill');
+        const pages = document.querySelectorAll('.magazine-page');
+
+        function slide(direction) {
+            const scrollAmount = window.innerWidth;
+            if (direction === 'next') {
+                slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            } else {
+                slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            }
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    const index = Array.from(pages).indexOf(entry.target);
+                    progressFill.style.width = ((index + 1) / pages.length * 100) + '%';
+                } else {
+                    entry.target.classList.remove('in-view');
+                }
+            });
+        }, { threshold: 0.6 });
+
+        pages.forEach(page => observer.observe(page));
+
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+    </script>
+</body>
+</html>
